@@ -1,34 +1,38 @@
-import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router';
+import { useEffect, useRef } from 'react';
+import { useNavigate, useParams } from 'react-router';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { Ban } from 'lucide-react';
 import { css } from 'styled-system/css';
+import { Stack } from 'styled-system/jsx';
 import { AuthLayout } from './AuthLayout';
+import { SessionProblem } from './SessionProblem';
+import { decideInviteStep } from '../../auth/invite-flow';
+import { maaxisAuth } from '../../auth/maaxis';
+import { clearPendingInvite, hasPendingInvite, savePendingInvite } from '../../auth/pending-invite';
+import { sessionStore } from '../../auth/storage';
 import { Field } from '../../design-system/Field';
 import { Input } from '../../design-system/Input';
 import { Button } from '../../design-system/Button';
 import { Spinner } from '../../design-system/Spinner';
 import { EmptyState } from '../../design-system/EmptyState';
+import { refreshMe } from '../../features/auth/session';
 import { invitesApi } from '../../features/invites/api';
-import { useAuthStore, saveRefreshToken } from '../../stores/auth.store';
+import { apiErrorMessage } from '../../lib/errors';
+import { useAuthStore } from '../../stores/auth.store';
 import { useClubStore } from '../../stores/club.store';
-import { Ban } from 'lucide-react';
-import type { AxiosError } from 'axios';
+import { toast } from '../../stores/toast.store';
 
-const schema = z.object({
-  fullName: z.string().min(2, 'Informe seu nome completo.'),
-  email: z.string().min(1, 'Informe seu e-mail.').email('E-mail inválido.'),
-  password: z.string().min(8, 'A senha deve ter pelo menos 8 caracteres.'),
-});
-
-type FormValues = z.infer<typeof schema>;
+interface FormValues {
+  fullName: string;
+}
 
 export function AcceptInvitePage() {
   const { code = '' } = useParams();
   const navigate = useNavigate();
-  const [alreadyHasAccount, setAlreadyHasAccount] = useState(false);
+  const status = useAuthStore((s) => s.status);
+  const user = useAuthStore((s) => s.user);
+  const autoStarted = useRef(false);
 
   const preview = useQuery({
     queryKey: ['invites', 'preview', code],
@@ -36,21 +40,34 @@ export function AcceptInvitePage() {
     retry: false,
   });
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(schema) });
+  const step = decideInviteStep(status, hasPendingInvite(sessionStore(), code));
+  const { register, handleSubmit } = useForm<FormValues>({ values: { fullName: user?.name ?? '' } });
 
   const accept = useMutation({
-    mutationFn: (values: FormValues) => invitesApi.accept(code, values),
-    onSuccess: (data) => {
-      useAuthStore.getState().setSession(data.accessToken, data.user ?? null);
-      saveRefreshToken(data.refreshToken);
-      if (data.club) useClubStore.getState().setCurrentClubId(data.club.id);
+    mutationFn: (fullName?: string) => invitesApi.accept(code, fullName ? { fullName } : {}),
+    onSuccess: async ({ club }) => {
+      clearPendingInvite(sessionStore());
+      await refreshMe().catch(() => undefined);
+      useClubStore.getState().setCurrentClubId(club.id);
+      toast.success(`Você entrou em ${club.name}. Bem-vindo!`);
       navigate('/', { replace: true });
     },
+    onError: () => clearPendingInvite(sessionStore()),
   });
+
+  // Voltou do login pelo botão "Entrar para aceitar": aceita sozinho, uma vez (o modo estrito roda o efeito duas vezes).
+  const readyToAccept = step === 'auto-accept' && Boolean(preview.data);
+  useEffect(() => {
+    if (!readyToAccept || autoStarted.current) return;
+    autoStarted.current = true;
+    accept.mutate(undefined);
+  }, [readyToAccept, accept]);
+
+  const goToLogin = (mode: 'login' | 'signup') => {
+    savePendingInvite(sessionStore(), code);
+    const returnTo = `/convite/${encodeURIComponent(code)}`;
+    void (mode === 'signup' ? maaxisAuth.signup(returnTo) : maaxisAuth.login(returnTo));
+  };
 
   if (preview.isLoading) {
     return (
@@ -68,47 +85,55 @@ export function AcceptInvitePage() {
     );
   }
 
+  if (step === 'session-problem') return <SessionProblem kind={status === 'disabled' ? 'disabled' : 'unavailable'} />;
+
   const { club, chapter, roleOnAccept } = preview.data;
-  const serverError = (accept.error as AxiosError<{ message?: string }> | null)?.response?.data?.message;
+  const details = [chapter?.name, roleOnAccept ? `cargo: ${roleOnAccept}` : null].filter(Boolean).join(' · ');
 
   return (
-    <AuthLayout
-      title={`Entrar em ${club.name}`}
-      subtitle={[chapter?.name, roleOnAccept ? `cargo: ${roleOnAccept}` : null].filter(Boolean).join(' · ') || 'Complete seu cadastro para entrar no clube.'}
-    >
-      {alreadyHasAccount ? (
-        <p className={css({ textStyle: 'bodySm', color: 'text.muted' })}>
-          Faça login normalmente — depois volte neste mesmo link de convite autenticado para vincular sua conta ao clube.
-        </p>
-      ) : (
+    <AuthLayout title={`Entrar em ${club.name}`} subtitle={details || 'Aceite o convite para fazer parte do clube.'}>
+      {accept.isError && (
+        <Stack gap="3" className={css({ mb: '4' })}>
+          <p role="alert" className={css({ textStyle: 'bodySm', color: 'danger' })}>
+            {apiErrorMessage(accept.error, 'Não foi possível aceitar o convite. Tente de novo.')}
+          </p>
+          <Button variant="secondary" fullWidth onClick={() => navigate('/selecionar-clube')}>
+            Ver meus clubes
+          </Button>
+        </Stack>
+      )}
+
+      {(step === 'wait' || step === 'auto-accept') && !accept.isError && <Spinner />}
+
+      {step === 'offer-login' && (
+        <Stack gap="3">
+          <p className={css({ textStyle: 'bodySm', color: 'text.muted' })}>
+            Para aceitar, entre com a sua conta Maaxis. Se ainda não tem, crie na próxima tela: é grátis e leva um minuto.
+          </p>
+          <Button fullWidth onClick={() => goToLogin('login')}>
+            Entrar para aceitar
+          </Button>
+          <Button variant="secondary" fullWidth onClick={() => goToLogin('signup')}>
+            Criar conta para aceitar
+          </Button>
+        </Stack>
+      )}
+
+      {step === 'confirm' && (
         <form
-          onSubmit={handleSubmit((values) => accept.mutate(values))}
+          onSubmit={handleSubmit(({ fullName }) => accept.mutate(fullName.trim() || undefined))}
           className={css({ display: 'flex', flexDirection: 'column', gap: '4' })}
         >
-          <Field label="Nome completo" htmlFor="fullName" error={errors.fullName?.message} required>
-            <Input id="fullName" {...register('fullName')} />
+          <Field
+            label="Seu nome no clube"
+            htmlFor="fullName"
+            hint={`Você está entrando com a conta ${user?.email ?? user?.name ?? 'Maaxis'}.`}
+          >
+            <Input id="fullName" autoComplete="name" {...register('fullName')} />
           </Field>
-          <Field label="E-mail" htmlFor="email" error={errors.email?.message} required>
-            <Input id="email" type="email" {...register('email')} />
-          </Field>
-          <Field label="Crie uma senha" htmlFor="password" error={errors.password?.message} hint="Mínimo de 8 caracteres." required>
-            <Input id="password" type="password" {...register('password')} />
-          </Field>
-          {serverError && (
-            <p role="alert" className={css({ textStyle: 'bodySm', color: 'danger' })}>
-              {serverError}
-            </p>
-          )}
           <Button type="submit" fullWidth loading={accept.isPending}>
             Entrar no clube
           </Button>
-          <button
-            type="button"
-            onClick={() => setAlreadyHasAccount(true)}
-            className={css({ textStyle: 'bodySm', color: 'text.muted', textAlign: 'center', cursor: 'pointer' })}
-          >
-            Já tenho uma conta Rasttro
-          </button>
         </form>
       )}
     </AuthLayout>
