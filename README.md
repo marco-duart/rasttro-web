@@ -19,15 +19,25 @@ dos membros.
 ## Setup local
 
 ```bash
-cp .env.example .env.local   # ajuste VITE_API_URL se a API não estiver em localhost:3000
+cp .env.example .env.local   # ajuste VITE_API_URL (API) e os VITE_MAAXIS_* (login único)
 npm install
 npm run panda:codegen        # gera styled-system/ (necessário antes do 1º build/dev)
 npm run api:generate         # copia openapi.json do ../rasttro-server e gera tipos/zod
 npm run dev
 ```
 
-Pré-requisito: o `rasttro-server` rodando (veja o README dele) — o web
-não sobe sozinho, ele é só o cliente da API.
+Pré-requisitos: o `rasttro-server` rodando (veja o README dele) e o Maaxis
+Core (login único) acessível no endereço de `VITE_MAAXIS_ISSUER`. O web não
+sobe sozinho, ele é só o cliente da API. Em desenvolvimento o Vite usa a
+porta **5176**, a registrada no Core para o retorno do login
+(`http://localhost:5176/auth/callback`, cliente `rasttro-web`).
+
+| Variável | Para quê |
+| --- | --- |
+| `VITE_API_URL` | endereço da API do Rasttro |
+| `VITE_MAAXIS_ISSUER` | emissor do login único (`.../oidc`) |
+| `VITE_MAAXIS_CLIENT_ID` | `rasttro-web` |
+| `VITE_MAAXIS_PORTAL_URL` | portal "Minha conta Maaxis" (reserva; a API devolve `portalUrl`) |
 
 ## Client tipado (Kubb)
 
@@ -65,9 +75,17 @@ src/
 
 ## Autenticação e multi-tenant no front
 
-- Access token em memória (zustand), refresh token opaco em
-  `localStorage`, renovado automaticamente pelo interceptor do axios num
-  401.
+- Login único Maaxis (OIDC, Authorization Code + PKCE) com `oidc-client-ts`
+  em `src/auth/maaxis.ts`; os tokens ficam com a biblioteca (localStorage,
+  renovação automática). Não há tela de senha no web: entrar, criar conta,
+  esqueci a senha e trocar senha acontecem no Maaxis. `/auth/callback`
+  conclui o login e `/entrar` é só a tela "Você saiu / Entrar".
+- `src/stores/auth.store.ts` guarda o usuário do `GET /auth/me` (conta,
+  `isSuperAdmin`, `portalUrl` e os clubes em que é integrante). O cliente
+  HTTP manda `Authorization: Bearer` e, num `401`, renova uma vez e repete;
+  `ACCOUNT_DISABLED` e `MAAXIS_UNAVAILABLE` têm telas próprias.
+- Quem ainda não tem clube cria o seu em `/criar-clube` (`POST /clubs`) ou
+  aceita um convite em `/convite/:code` (entra pelo Maaxis e aceita na volta).
 - Todo request autenticado que depende de um clube envia o header
   `x-club-id` (clube selecionado, também em `localStorage`) — o mesmo
   contrato que o mobile vai usar.
