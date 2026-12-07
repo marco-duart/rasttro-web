@@ -23,19 +23,18 @@ export function SelectClubPage() {
   };
 
   return (
-    <AuthLayout title="Escolha seu clube" subtitle="Você faz parte de mais de um motoclube no Rasttro.">
+    <AuthLayout
+      title="Escolha seu clube"
+      subtitle={data && data.length > 0 ? 'Entre no motoclube que você quer acompanhar.' : 'Você ainda não faz parte de nenhum motoclube.'}
+    >
       {isLoading ? (
         <Spinner />
       ) : !data || data.length === 0 ? (
         <EmptyState
           icon={<Building2 size={32} />}
           title="Nenhum clube encontrado"
-          description="Peça um convite à diretoria do seu clube ou crie um novo motoclube."
-          action={
-            <Button variant="secondary" onClick={() => navigate('/criar-clube')}>
-              Criar motoclube
-            </Button>
-          }
+          description="Peça um convite à diretoria do seu clube ou crie o seu motoclube agora, com 60 dias grátis."
+          action={<Button onClick={() => navigate('/criar-clube')}>Criar meu clube</Button>}
         />
       ) : (
         <Stack gap="2">
@@ -75,7 +74,12 @@ export function SelectClubPage() {
           ))}
         </Stack>
       )}
-      <Button variant="ghost" fullWidth onClick={logout} className={css({ mt: '5' })}>
+      {data && data.length > 0 && (
+        <Button variant="secondary" fullWidth onClick={() => navigate('/criar-clube')} className={css({ mt: '4' })}>
+          Criar meu clube
+        </Button>
+      )}
+      <Button variant="ghost" fullWidth onClick={logout} className={css({ mt: '3' })}>
         Sair
       </Button>
     </AuthLayout>

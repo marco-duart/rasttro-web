@@ -1,11 +1,11 @@
-import { Routes, Route } from 'react-router';
+import { useEffect } from 'react';
+import { Routes, Route, useLocation } from 'react-router';
 import { Toaster } from './design-system/Toaster';
 
-import { LoginPage } from './routes/auth/LoginPage';
-import { SignupClubPage } from './routes/auth/SignupClubPage';
+import { CallbackPage } from './routes/auth/CallbackPage';
+import { SignedOutPage } from './routes/auth/SignedOutPage';
+import { CreateClubPage } from './routes/auth/CreateClubPage';
 import { SelectClubPage } from './routes/auth/SelectClubPage';
-import { ForgotPasswordPage } from './routes/auth/ForgotPasswordPage';
-import { ResetPasswordPage } from './routes/auth/ResetPasswordPage';
 import { AdminEmailsPage } from './routes/admin/AdminEmailsPage';
 import { CheckInModePage } from './routes/check-in/CheckInModePage';
 import { CheckInScanPage } from './routes/check-in/CheckInScanPage';
@@ -18,6 +18,8 @@ import { ChildSafetyPage } from './routes/legal/ChildSafetyPage';
 import { RequireAuth } from './routes/RequireAuth';
 import { RequireClub } from './routes/RequireClub';
 import { AppShell } from './layout/AppShell';
+import { startSession } from './features/auth/session';
+import { useAuthStore } from './stores/auth.store';
 
 import { DashboardPage } from './routes/DashboardPage';
 import { MembersListPage } from './routes/members/MembersListPage';
@@ -45,20 +47,25 @@ import { NovidadesPage } from './routes/novidades/NovidadesPage';
 import { NotFoundPage } from './routes/NotFoundPage';
 
 function App() {
+  // Descobre quem está logado ao abrir o site. Em /auth/callback quem faz isso é a própria página, depois de concluir o login.
+  const isCallback = useLocation().pathname === '/auth/callback';
+  useEffect(() => {
+    if (!isCallback && useAuthStore.getState().status === 'loading') void startSession();
+  }, [isCallback]);
+
   return (
     <>
       <Routes>
-        <Route path="/entrar" element={<LoginPage />} />
-        <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
-        <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
+        <Route path="/auth/callback" element={<CallbackPage />} />
+        <Route path="/entrar" element={<SignedOutPage />} />
         <Route path="/preferencias-email" element={<EmailPreferencesPage />} />
-        <Route path="/criar-clube" element={<SignupClubPage />} />
         <Route path="/convite/:code" element={<AcceptInvitePage />} />
         <Route path="/privacidade" element={<PrivacyPolicyPage />} />
         <Route path="/seguranca-infantil" element={<ChildSafetyPage />} />
 
         <Route element={<RequireAuth />}>
           <Route path="/selecionar-clube" element={<SelectClubPage />} />
+          <Route path="/criar-clube" element={<CreateClubPage />} />
 
           <Route element={<RequireClub />}>
             <Route path="/check-in" element={<CheckInScanPage />} />

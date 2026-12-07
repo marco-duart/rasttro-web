@@ -3,6 +3,7 @@ import { clubsApi } from './api';
 import { useClubStore } from '../../stores/club.store';
 import { toast } from '../../stores/toast.store';
 import { apiErrorMessage } from '../../lib/errors';
+import { refreshMe } from '../auth/session';
 
 export function useCurrentClub() {
   const currentClubId = useClubStore((s) => s.currentClubId);
@@ -98,6 +99,18 @@ export function useRemoveChapter() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['chapters'] });
       toast.success('Regional removido.');
+    },
+  });
+}
+
+/** Cria o motoclube da pessoa logada (60 dias grátis) e já entra nele. */
+export function useCreateClub() {
+  return useMutation({
+    mutationFn: clubsApi.create,
+    onSuccess: async ({ club }) => {
+      await refreshMe().catch(() => undefined); // a lista de clubes do menu; o clube novo já foi criado
+      useClubStore.getState().setCurrentClubId(club.id);
+      toast.success(`Clube "${club.name}" criado! Bem-vindo ao Rasttro.`);
     },
   });
 }
