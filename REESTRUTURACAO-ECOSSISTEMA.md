@@ -2,7 +2,7 @@
 
 > **Fase:** F2a (piloto) · **Depende de:** `rasttro-server` F2a e `openapi.json` regenerado · **Data:** 25/11/2026
 >
-> Leia antes: `../maaxis-core/docs/CONTRATO-INTEGRACAO.md` §2.3 e
+> Leia antes: `../maaxis-core-server/docs/CONTRATO-INTEGRACAO.md` §2.3 e
 > `../rasttro-server/REESTRUTURACAO-ECOSSISTEMA.md`. O Rasttro **não** usa organizações nem planos do Core;
 > só o login.
 
