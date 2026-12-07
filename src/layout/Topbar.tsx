@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { css } from 'styled-system/css';
 import { Flex } from 'styled-system/jsx';
-import { ChevronDown, LogOut, Monitor, Moon, Sun, User as UserIcon, Building2, Plus } from 'lucide-react';
+import { ChevronDown, ExternalLink, LogOut, Monitor, Moon, Sun, User as UserIcon, Building2, Plus } from 'lucide-react';
 import { useCurrentClub } from '../features/clubs/hooks';
 import { useMyClubs, useLogout, useCurrentUser } from '../features/auth/hooks';
 import { useClubStore } from '../stores/club.store';
+import { env } from '../config/env';
 import { useThemeStore } from '../stores/theme.store';
 import { Avatar } from '../design-system/Avatar';
 import { Badge } from '../design-system/Badge';
@@ -151,7 +152,7 @@ export function Topbar() {
             onClick={() => setUserMenuOpen((v) => !v)}
             className={css({ display: 'flex', alignItems: 'center', gap: '2', p: '1', borderRadius: 'full', cursor: 'pointer' })}
           >
-            <Avatar name={user?.email ?? 'U'} size={30} />
+            <Avatar name={user?.name ?? user?.email ?? 'U'} photoUrl={user?.avatarUrl} size={30} />
           </button>
           {userMenuOpen && (
             <div
@@ -172,9 +173,30 @@ export function Topbar() {
             >
               <div className={css({ px: '3', py: '2', display: 'flex', alignItems: 'center', gap: '2', color: 'text.muted', fontSize: '13px' })}>
                 <UserIcon size={14} />
-                {user?.email}
+                {user?.name ?? user?.email}
               </div>
               <div className={css({ borderTop: '1px solid', borderColor: 'border', my: '1' })} />
+              <a
+                href={user?.portalUrl ?? env.VITE_MAAXIS_PORTAL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setUserMenuOpen(false)}
+                className={css({
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '2',
+                  width: '100%',
+                  px: '3',
+                  py: '2',
+                  fontSize: '14px',
+                  textAlign: 'left',
+                  cursor: 'pointer',
+                  _hover: { bg: 'surface' },
+                })}
+              >
+                <ExternalLink size={16} />
+                Minha conta Maaxis
+              </a>
               <button
                 onClick={logout}
                 className={css({

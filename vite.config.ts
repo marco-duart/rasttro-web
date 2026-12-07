@@ -4,6 +4,8 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
   plugins: [react()],
+  // 5176 é o endereço cadastrado no Maaxis Core para o retorno do login (/auth/callback) em desenvolvimento.
+  server: { port: 5176 },
   resolve: {
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),

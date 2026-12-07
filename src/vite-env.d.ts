@@ -2,6 +2,9 @@
 
 interface ImportMetaEnv {
   readonly VITE_API_URL: string;
+  readonly VITE_MAAXIS_ISSUER: string;
+  readonly VITE_MAAXIS_CLIENT_ID: string;
+  readonly VITE_MAAXIS_PORTAL_URL: string;
 }
 
 interface ImportMeta {

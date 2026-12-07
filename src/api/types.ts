@@ -460,20 +460,22 @@ export interface MembershipCard {
   verifyUrl: string;
 }
 
+export type PlatformRole = 'NONE' | 'MAAXIS_SUPPORT' | 'MAAXIS_ADMIN';
+
+/** Resposta de `GET /auth/me`: a conta Maaxis de quem está logado + os clubes em que é membro. */
 export interface AuthUser {
   id: string;
-  email: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  avatarUrl: string | null;
+  platformRole: PlatformRole;
   isSuperAdmin: boolean;
+  lastLoginAt: string | null;
   createdAt: string;
-}
-
-export interface AuthTokenResponse {
-  accessToken: string;
-  refreshToken: string;
-  accessTokenExpiresIn: number;
-  user?: AuthUser;
-  club?: Club;
-  member?: Member;
+  /** Endereço do portal "Minha conta Maaxis" (perfil, senha e foto). */
+  portalUrl: string;
+  clubs: MyClub[];
 }
 
 export interface MyClub {
@@ -499,3 +501,6 @@ export interface AuditLogEntry {
   after: unknown;
   createdAt: string;
 }
+
+/** Resposta de `POST /clubs` e de `POST /invites/public/:code/accept`: o clube e o integrante já criados. */
+export type ClubJoinResult = MyClub;

@@ -1,45 +1,28 @@
 import { create } from 'zustand';
+import type { AuthUser } from '../api/types';
 
-interface AuthUser {
-  id: string;
-  email: string;
-  isSuperAdmin: boolean;
-  createdAt: string;
-}
+/**
+ * - `loading`: ainda descobrindo se há alguém logado.
+ * - `signedOut`: ninguém logado.
+ * - `signedIn`: logado; `user` vem do `GET /auth/me`.
+ * - `disabled`: a conta Maaxis foi suspensa ou excluída.
+ * - `unavailable`: não foi possível confirmar o login agora (Maaxis fora do ar ou sem rede).
+ */
+export type SessionStatus = 'loading' | 'signedOut' | 'signedIn' | 'disabled' | 'unavailable';
 
 interface AuthState {
-  accessToken: string | null;
+  status: SessionStatus;
+  /** Quem está logado. Os tokens ficam com o `oidc-client-ts`, nunca aqui. */
   user: AuthUser | null;
-  isBootstrapping: boolean;
-  setSession: (accessToken: string, user?: AuthUser | null) => void;
+  setStatus: (status: SessionStatus) => void;
+  setSignedIn: (user: AuthUser) => void;
   setUser: (user: AuthUser) => void;
-  clear: () => void;
-  setBootstrapped: () => void;
 }
-
-const REFRESH_TOKEN_KEY = 'rasttro:refreshToken';
 
 export const useAuthStore = create<AuthState>((set) => ({
-  accessToken: null,
+  status: 'loading',
   user: null,
-  isBootstrapping: true,
-  setSession: (accessToken, user) => set((state) => ({ accessToken, user: user ?? state.user })),
+  setStatus: (status) => set(status === 'signedIn' ? { status } : { status, user: null }),
+  setSignedIn: (user) => set({ status: 'signedIn', user }),
   setUser: (user) => set({ user }),
-  clear: () => {
-    localStorage.removeItem(REFRESH_TOKEN_KEY);
-    set({ accessToken: null, user: null });
-  },
-  setBootstrapped: () => set({ isBootstrapping: false }),
 }));
-
-export function saveRefreshToken(token: string) {
-  localStorage.setItem(REFRESH_TOKEN_KEY, token);
-}
-
-export function getRefreshToken(): string | null {
-  return localStorage.getItem(REFRESH_TOKEN_KEY);
-}
-
-export function clearRefreshToken() {
-  localStorage.removeItem(REFRESH_TOKEN_KEY);
-}

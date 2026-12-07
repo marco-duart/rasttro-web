@@ -1,16 +1,20 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios';
-import { useAuthStore, getRefreshToken, saveRefreshToken, clearRefreshToken } from '../stores/auth.store';
+import { maaxisAuth } from '../auth/maaxis';
+import { recoverFromUnauthorized } from '../auth/recover';
+import { useAuthStore } from '../stores/auth.store';
 import { useClubStore } from '../stores/club.store';
+import { toast } from '../stores/toast.store';
 import { env } from '../config/env';
+import { apiErrorCode, apiErrorMessage } from '../lib/errors';
 
 export const http = axios.create({
   baseURL: `${env.VITE_API_URL}/api/v1`,
 });
 
-http.interceptors.request.use((config) => {
-  const { accessToken } = useAuthStore.getState();
+http.interceptors.request.use(async (config) => {
   const { currentClubId } = useClubStore.getState();
 
+  const accessToken = await maaxisAuth.accessToken();
   if (accessToken) {
     config.headers.set('Authorization', `Bearer ${accessToken}`);
   }
@@ -20,52 +24,46 @@ http.interceptors.request.use((config) => {
   return config;
 });
 
-let refreshPromise: Promise<string | null> | null = null;
-
-async function refreshAccessToken(): Promise<string | null> {
-  const refreshToken = getRefreshToken();
-  if (!refreshToken) return null;
-
-  try {
-    const { data } = await axios.post<{ accessToken: string; refreshToken: string }>(
-      `${http.defaults.baseURL}/auth/refresh`,
-      { refreshToken },
-    );
-    useAuthStore.getState().setSession(data.accessToken);
-    saveRefreshToken(data.refreshToken);
-    return data.accessToken;
-  } catch {
-    clearRefreshToken();
-    useAuthStore.getState().clear();
-    return null;
-  }
+/** Sessão sem volta: esquece o login deste navegador e leva a pessoa para a entrada do Maaxis. */
+function sessionLost() {
+  useAuthStore.getState().setStatus('signedOut');
+  void maaxisAuth
+    .clearLocalSession()
+    .then(() => maaxisAuth.login())
+    .catch(() => undefined);
 }
 
 http.interceptors.response.use(
   (response) => response,
   async (error: AxiosError) => {
     const original = error.config as (InternalAxiosRequestConfig & { _retry?: boolean }) | undefined;
+    const status = error.response?.status;
+    const code = apiErrorCode(error);
 
-    if (error.response?.status === 401 && original && !original._retry && !original.url?.includes('/auth/')) {
+    // 401: renova o acesso uma vez e repete a chamada; se não houver como, volta para o login.
+    if (status === 401 && original && !original._retry) {
       original._retry = true;
-      refreshPromise ??= refreshAccessToken().finally(() => {
-        refreshPromise = null;
+      const token = await recoverFromUnauthorized(code, {
+        renew: () => maaxisAuth.renewAccessToken(),
+        onSessionLost: sessionLost,
+        onAccountDisabled: () => useAuthStore.getState().setStatus('disabled'),
       });
-      const newToken = await refreshPromise;
-      if (newToken) {
-        original.headers.set('Authorization', `Bearer ${newToken}`);
+      if (token) {
+        original.headers.set('Authorization', `Bearer ${token}`);
         return http(original);
       }
-      if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/entrar')) {
-        window.location.href = '/entrar';
-      }
+    }
+
+    // Maaxis fora do ar: aviso claro (na abertura do site, a própria tela de espera já explica).
+    if (status === 503 && code === 'MAAXIS_UNAVAILABLE' && useAuthStore.getState().status === 'signedIn') {
+      toast.error(apiErrorMessage(error, 'Tente de novo em instantes.'));
     }
 
     // Membro desligado (ou inativo/suspenso) no meio da sessão: sai do clube e volta para a escolha de clube,
     // onde ele aparece como "Acesso encerrado".
     if (
-      error.response?.status === 403 &&
-      (error.response.data as { code?: string } | undefined)?.code === 'MEMBER_INACTIVE' &&
+      status === 403 &&
+      code === 'MEMBER_INACTIVE' &&
       typeof window !== 'undefined' &&
       window.location.pathname !== '/selecionar-clube'
     ) {
