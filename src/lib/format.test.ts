@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 // O bug aparecia no horário de Brasília: "2026-10-10" virava 09/10.
 process.env.TZ = 'America/Sao_Paulo';
 
-const { formatDate, formatMonth } = await import('./format.ts');
+const { formatDate, formatMonth, greeting } = await import('./format.ts');
 
 describe('datas que vêm só como dia', () => {
   it('formatDate mostra o mesmo dia, sem deslocar pelo fuso', () => {
@@ -29,5 +29,16 @@ describe('datas que vêm só como dia', () => {
   it('vazio vira traço', () => {
     assert.equal(formatDate(null), '—');
     assert.equal(formatMonth(undefined), '—');
+  });
+});
+
+describe('greeting (saudação do painel)', () => {
+  it('usa o primeiro nome da pessoa', () => {
+    assert.equal(greeting('Ana Souza'), 'Olá, Ana 👋');
+    assert.equal(greeting('  Marco   Aurélio '), 'Olá, Marco 👋');
+  });
+  it('sem nome, cumprimenta sem citar ninguém', () => {
+    assert.equal(greeting(undefined), 'Olá 👋');
+    assert.equal(greeting('   '), 'Olá 👋');
   });
 });

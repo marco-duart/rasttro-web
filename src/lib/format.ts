@@ -38,3 +38,9 @@ export function initials(name: string): string {
     .map((p) => p[0]?.toUpperCase())
     .join('');
 }
+
+/** Saudação do painel: "Olá, Ana 👋"; sem nome, só "Olá 👋". */
+export function greeting(fullName: string | null | undefined): string {
+  const firstName = fullName?.trim().split(/\s+/)[0];
+  return firstName ? `Olá, ${firstName} 👋` : 'Olá 👋';
+}

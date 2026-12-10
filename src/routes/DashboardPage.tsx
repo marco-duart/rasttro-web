@@ -12,18 +12,20 @@ import { useFinanceSummary } from '../features/finance/hooks';
 import { useMeetings } from '../features/meetings/hooks';
 import { useEvents } from '../features/events/hooks';
 import { useCurrentPermissions, useCurrentClub } from '../features/clubs/hooks';
+import { useCurrentUser } from '../features/auth/hooks';
 import { PERMISSIONS } from '../lib/permissions';
-import { formatCentsToBRL, formatDateTime } from '../lib/format';
+import { formatCentsToBRL, formatDateTime, greeting } from '../lib/format';
 import { NovidadesBlock } from '../features/novidades/NovidadesBlock';
 
 export function DashboardPage() {
   const navigate = useNavigate();
   const { data: club } = useCurrentClub();
+  const user = useCurrentUser();
   const { has } = useCurrentPermissions();
   const { data: activeMembers } = useMembers({ status: 'ACTIVE', pageSize: 1 });
   const { data: stages } = useMembershipStages();
   const canSeeFinance = has(PERMISSIONS.FINANCE_READ, PERMISSIONS.FINANCE_MANAGE);
-  const { data: financeSummary } = useFinanceSummary();
+  const { data: financeSummary } = useFinanceSummary({ enabled: canSeeFinance });
   const { data: meetings } = useMeetings();
   const { data: events } = useEvents(true);
 
@@ -36,7 +38,10 @@ export function DashboardPage() {
 
   return (
     <div>
-      <PageHeader title={`Olá, ${club?.name ?? ''} 👋`} description="Aqui está o que precisa da sua atenção agora." />
+      <PageHeader
+        title={greeting(user?.name)}
+        description={`Aqui está o que precisa da sua atenção agora${club ? ` em ${club.name}` : ''}.`}
+      />
 
       <Grid columns={{ base: 2, md: 4 }} gap="4" mb="6">
         <StatTile
