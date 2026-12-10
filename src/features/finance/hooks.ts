@@ -31,8 +31,15 @@ export function useTransactions(params: ListTransactionsParams) {
   return useQuery({ queryKey: ['finance', 'transactions', params], queryFn: () => financeApi.listTransactions(params), placeholderData: (p) => p });
 }
 
-export function useFinanceSummary(from?: string, to?: string) {
-  return useQuery({ queryKey: ['finance', 'summary', from, to], queryFn: () => financeApi.summary(from, to) });
+interface FinanceSummaryOptions {
+  from?: string;
+  to?: string;
+  /** Falso para quem não pode ver as finanças: a API responderia 403. */
+  enabled?: boolean;
+}
+
+export function useFinanceSummary({ from, to, enabled = true }: FinanceSummaryOptions = {}) {
+  return useQuery({ queryKey: ['finance', 'summary', from, to], queryFn: () => financeApi.summary(from, to), enabled });
 }
 
 function useInvalidateFinance() {
