@@ -18,6 +18,7 @@ import { toast } from '../../stores/toast.store';
 import { apiErrorMessage } from '../../lib/errors';
 import { formatDate } from '../../lib/format';
 import { inviteStatusLabel, inviteStatusTone } from '../../lib/labels';
+import { MemberLimitNotice } from '../../features/plan/MemberLimitNotice';
 
 export function InvitesPage() {
   const queryClient = useQueryClient();
@@ -62,6 +63,7 @@ export function InvitesPage() {
           </Button>
         }
       />
+      <MemberLimitNotice />
       {isLoading ? (
         <Spinner />
       ) : !invites || invites.length === 0 ? (

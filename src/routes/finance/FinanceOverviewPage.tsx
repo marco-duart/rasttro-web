@@ -11,10 +11,14 @@ import { useCurrentPermissions } from '../../features/clubs/hooks';
 import { PERMISSIONS } from '../../lib/permissions';
 import { formatCentsToBRL } from '../../lib/format';
 import { chargeStatusLabel } from '../../lib/labels';
+import { ExclusiveNotice } from '../../features/plan/ExclusiveNotice';
+import { useAllowsModule } from '../../features/plan/hooks';
 
 export function FinanceOverviewPage() {
   const { data: summary, isLoading } = useFinanceSummary();
   const { has } = useCurrentPermissions();
+  const unlocked = useAllowsModule('finance');
+  const canManage = has(PERMISSIONS.FINANCE_MANAGE) && unlocked;
   const generateMonth = useGenerateMonth();
 
   if (isLoading || !summary) return <Spinner />;
@@ -29,13 +33,14 @@ export function FinanceOverviewPage() {
         title="Financeiro"
         description="Visão geral do mês corrente."
         actions={
-          has(PERMISSIONS.FINANCE_MANAGE) && (
+          canManage && (
             <Button variant="secondary" onClick={() => generateMonth.mutate()} loading={generateMonth.isPending}>
               <RefreshCw size={16} /> Gerar mensalidades do mês
             </Button>
           )
         }
       />
+      <ExclusiveNotice module="finance" />
 
       <Grid columns={{ base: 2, md: 4 }} gap="4" mb="5">
         <StatTile label="Receitas do mês" value={formatCentsToBRL(summary.incomeCents)} icon={<TrendingUp size={18} />} tone="success" />

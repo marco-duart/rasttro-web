@@ -14,6 +14,8 @@ import { EmptyState } from '../../design-system/EmptyState';
 import { ConfirmDialog } from '../../design-system/ConfirmDialog';
 import { useChapters, useCreateChapter, useRemoveChapter } from '../../features/clubs/hooks';
 import type { Chapter } from '../../api/types';
+import { ExclusiveNotice } from '../../features/plan/ExclusiveNotice';
+import { useAllowsModule } from '../../features/plan/hooks';
 
 interface FormValues {
   name: string;
@@ -24,6 +26,7 @@ interface FormValues {
 
 export function ChaptersPage() {
   const { data: chapters, isLoading } = useChapters();
+  const canManage = useAllowsModule('chapters');
   const create = useCreateChapter();
   const remove = useRemoveChapter();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -36,11 +39,14 @@ export function ChaptersPage() {
         title="Regionais"
         description="Se o clube tem capítulos ou regionais, organize-os aqui."
         actions={
-          <Button onClick={() => setDialogOpen(true)}>
-            <Plus size={16} /> Novo regional
-          </Button>
+          canManage && (
+            <Button onClick={() => setDialogOpen(true)}>
+              <Plus size={16} /> Novo regional
+            </Button>
+          )
         }
       />
+      <ExclusiveNotice module="chapters" />
 
       {isLoading ? (
         <Spinner />
@@ -58,9 +64,11 @@ export function ChaptersPage() {
                   </p>
                   {chapter.code && <p className={css({ textStyle: 'caption', color: 'text.muted' })}>Código: {chapter.code}</p>}
                 </div>
-                <button onClick={() => setConfirmRemove(chapter)} className={css({ cursor: 'pointer', color: 'text.muted', _hover: { color: 'danger' } })}>
-                  <Trash2 size={16} />
-                </button>
+                {canManage && (
+                  <button onClick={() => setConfirmRemove(chapter)} className={css({ cursor: 'pointer', color: 'text.muted', _hover: { color: 'danger' } })}>
+                    <Trash2 size={16} />
+                  </button>
+                )}
               </Flex>
             </Card>
           ))}

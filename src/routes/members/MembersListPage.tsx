@@ -21,6 +21,7 @@ import { PERMISSIONS } from '../../lib/permissions';
 import { MemberFormDialog } from './MemberFormDialog';
 import type { MemberStatus } from '../../api/types';
 import { memberStatusLabel, memberStatusTone } from '../../lib/labels';
+import { MemberLimitNotice } from '../../features/plan/MemberLimitNotice';
 
 export function MembersListPage() {
   const navigate = useNavigate();
@@ -58,6 +59,7 @@ export function MembersListPage() {
           )
         }
       />
+      {canManage && <MemberLimitNotice />}
 
       <Card className={css({ mb: '4' })}>
         <Flex gap="3" wrap="wrap" align="flex-end">

@@ -13,10 +13,13 @@ import { useCurrentPermissions } from '../../features/clubs/hooks';
 import { PERMISSIONS } from '../../lib/permissions';
 import { formatDateTime } from '../../lib/format';
 import { ConvoyFormDialog } from './ConvoyFormDialog';
+import { ExclusiveNotice } from '../../features/plan/ExclusiveNotice';
+import { useAllowsModule } from '../../features/plan/hooks';
 
 export function ConvoysListPage() {
   const navigate = useNavigate();
   const { has } = useCurrentPermissions();
+  const canManage = useAllowsModule('convoys') && has(PERMISSIONS.CONVOYS_MANAGE);
   const { data: convoys, isLoading } = useConvoys();
   const [dialogOpen, setDialogOpen] = useState(false);
 
@@ -26,13 +29,14 @@ export function ConvoysListPage() {
         title="Comboios"
         description="Ponto de encontro, rota, paradas e papéis da viagem."
         actions={
-          has(PERMISSIONS.CONVOYS_MANAGE) && (
+          canManage && (
             <Button onClick={() => setDialogOpen(true)}>
               <Plus size={16} /> Novo comboio
             </Button>
           )
         }
       />
+      <ExclusiveNotice module="convoys" />
 
       {isLoading ? (
         <Spinner />

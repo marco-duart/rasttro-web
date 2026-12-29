@@ -67,8 +67,7 @@ export function Topbar() {
         >
           <Avatar name={club?.name ?? '?'} photoUrl={club?.logoUrl} size={28} />
           <span className={css({ fontWeight: '600', fontSize: '14px', display: { base: 'none', sm: 'inline' } })}>{club?.name}</span>
-          {club?.subscription?.status === 'TRIALING' && <Badge tone="brand">Trial</Badge>}
-          {club?.subscription?.status === 'PAST_DUE' && <Badge tone="danger">Pendente</Badge>}
+          {club?.subscription.paid && <Badge tone="brand">{club.subscription.plan.name}</Badge>}
           <ChevronDown size={16} color="var(--colors-text-muted)" />
         </button>
         {clubMenuOpen && (

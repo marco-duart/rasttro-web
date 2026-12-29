@@ -14,6 +14,8 @@ import { Dialog } from '../../design-system/Dialog';
 import { Spinner } from '../../design-system/Spinner';
 import { useCategories, useCreateCategory, useRemoveCategory } from '../../features/finance/hooks';
 import type { TransactionType } from '../../api/types';
+import { ExclusiveNotice } from '../../features/plan/ExclusiveNotice';
+import { useAllowsModule } from '../../features/plan/hooks';
 
 interface FormValues {
   name: string;
@@ -22,6 +24,7 @@ interface FormValues {
 
 export function CategoriesPage() {
   const { data: categories, isLoading } = useCategories();
+  const canManage = useAllowsModule('finance');
   const create = useCreateCategory();
   const remove = useRemoveCategory();
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -33,11 +36,14 @@ export function CategoriesPage() {
         title="Categorias financeiras"
         description="Organize receitas e despesas por categoria."
         actions={
-          <Button onClick={() => setDialogOpen(true)}>
-            <Plus size={16} /> Nova categoria
-          </Button>
+          canManage && (
+            <Button onClick={() => setDialogOpen(true)}>
+              <Plus size={16} /> Nova categoria
+            </Button>
+          )
         }
       />
+      <ExclusiveNotice module="finance" />
 
       {isLoading ? (
         <Spinner />
@@ -50,7 +56,7 @@ export function CategoriesPage() {
                   <p className={css({ fontWeight: '600' })}>{c.name}</p>
                   {c.kind && <Badge tone={c.kind === 'INCOME' ? 'success' : 'danger'}>{c.kind === 'INCOME' ? 'Receita' : 'Despesa'}</Badge>}
                 </div>
-                {!c.isDefault && (
+                {canManage && !c.isDefault && (
                   <button onClick={() => remove.mutate(c.id)} className={css({ color: 'text.muted', cursor: 'pointer', _hover: { color: 'danger' } })}>
                     <Trash2 size={16} />
                   </button>

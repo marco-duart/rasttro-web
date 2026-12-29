@@ -17,6 +17,7 @@ import { ImageUploadField } from '../../design-system/ImageUploadField';
 import { useBrandingImage, useCurrentClub, useCurrentPermissions, useUpdateClub, useUpdatePaymentSettings } from '../../features/clubs/hooks';
 import { useMembershipStages, useCreateStage, useRemoveStage } from '../../features/membership-stages/hooks';
 import { PERMISSIONS } from '../../lib/permissions';
+import { PlanCard } from './PlanCard';
 import type { Club, PixKeyType } from '../../api/types';
 
 interface ClubFormValues {
@@ -279,8 +280,9 @@ export function SettingsPage() {
 
   return (
     <div>
-      <PageHeader title="Configurações do clube" description="Identidade visual e estágios de progressão dos membros." />
+      <PageHeader title="Configurações do clube" description="Plano, identidade visual e estágios de progressão dos membros." />
       <Flex direction="column" gap="5">
+        <PlanCard club={club} />
         <ClubBrandingForm club={club} />
         <ClubImagesCard club={club} />
         {has(PERMISSIONS.FINANCE_MANAGE) && <PaymentSettingsCard club={club} />}

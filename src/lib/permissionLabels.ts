@@ -13,7 +13,7 @@ export const permissionGroupLabel: Record<string, string> = {
   roles: 'Cargos',
   titles: 'Títulos',
   settings: 'Configurações',
-  subscription: 'Assinatura',
+  subscription: 'Plano',
   audit: 'Auditoria',
 };
 
@@ -43,7 +43,7 @@ export const permissionInfo: Record<string, { label: string; description: string
   'roles.manage': { label: 'Gerenciar cargos', description: 'Cria cargos, edita permissões e atribui cargos.' },
   'titles.manage': { label: 'Gerenciar títulos', description: 'Cria títulos e concede ou retira de membros.' },
   'settings.manage': { label: 'Gerenciar configurações', description: 'Altera identidade, dados de pagamento e estágios do clube.' },
-  'subscription.read': { label: 'Ver a assinatura', description: 'Vê o plano e a situação da assinatura do clube.' },
+  'subscription.read': { label: 'Ver o plano', description: 'Vê o plano do clube e o que ele libera.' },
   'audit.read': { label: 'Ver a auditoria', description: 'Consulta quem fez cada ação sensível.' },
 };
 

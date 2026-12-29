@@ -21,6 +21,8 @@ import { PERMISSIONS } from '../../lib/permissions';
 import { formatCentsToBRL, formatMonth, formatDate } from '../../lib/format';
 import type { ChargeStatus, PaymentMethod } from '../../api/types';
 import { chargeStatusLabel, chargeStatusTone } from '../../lib/labels';
+import { ExclusiveNotice } from '../../features/plan/ExclusiveNotice';
+import { useAllowsModule } from '../../features/plan/hooks';
 
 
 interface FeeRuleForm {
@@ -30,7 +32,8 @@ interface FeeRuleForm {
 
 export function ChargesPage() {
   const { has } = useCurrentPermissions();
-  const canManage = has(PERMISSIONS.FINANCE_MANAGE);
+  const unlocked = useAllowsModule('finance');
+  const canManage = has(PERMISSIONS.FINANCE_MANAGE) && unlocked;
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState<ChargeStatus | ''>('');
   const { data, isLoading } = useCharges({ page, pageSize: 20, status: status || undefined });
@@ -57,6 +60,7 @@ export function ChargesPage() {
           )
         }
       />
+      <ExclusiveNotice module="finance" />
 
       <Flex gap="3" mb="4">
         <Select value={status} onChange={(e) => { setStatus(e.target.value as ChargeStatus | ''); setPage(1); }} className={css({ maxW: '220px' })}>

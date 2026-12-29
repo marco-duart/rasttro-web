@@ -25,12 +25,16 @@ import { PERMISSIONS } from '../../lib/permissions';
 import { formatDateTime } from '../../lib/format';
 import type { ConvoyRole } from '../../api/types';
 import { convoyParticipantStatusLabel, convoyParticipantStatusTone, convoyRoleLabel } from '../../lib/labels';
+import { ExclusiveNotice } from '../../features/plan/ExclusiveNotice';
+import { useAllowsModule } from '../../features/plan/hooks';
 
 export function ConvoyDetailPage() {
   const { id = '' } = useParams();
   const navigate = useNavigate();
   const { has } = useCurrentPermissions();
-  const canManage = has(PERMISSIONS.CONVOYS_MANAGE);
+  const unlocked = useAllowsModule('convoys');
+  const isManager = has(PERMISSIONS.CONVOYS_MANAGE);
+  const canManage = isManager && unlocked;
 
   const { data: convoy, isLoading } = useConvoy(id);
   const { data: board } = useConvoyStatusBoard(id);
@@ -61,7 +65,7 @@ export function ConvoyDetailPage() {
                 <QrCode size={16} /> Modo check-in
               </Button>
             )}
-            {canManage && (
+            {isManager && (
               <Button variant="secondary" onClick={() => navigate(`/comboios/${convoy.id}/emergencia`)}>
                 <FileHeart size={16} /> Ficha de emergência
               </Button>
@@ -73,15 +77,20 @@ export function ConvoyDetailPage() {
                 </Button>
               </a>
             )}
-            <Button onClick={() => join.mutate(undefined)} loading={join.isPending}>
-              Confirmar presença
-            </Button>
-            <Button variant="secondary" onClick={() => checkIn.mutate()} loading={checkIn.isPending}>
-              <Flag size={16} /> Cheguei no ponto
-            </Button>
+            {unlocked && (
+              <>
+                <Button onClick={() => join.mutate(undefined)} loading={join.isPending}>
+                  Confirmar presença
+                </Button>
+                <Button variant="secondary" onClick={() => checkIn.mutate()} loading={checkIn.isPending}>
+                  <Flag size={16} /> Cheguei no ponto
+                </Button>
+              </>
+            )}
           </Flex>
         }
       />
+      <ExclusiveNotice module="convoys" />
 
       <Grid columns={{ base: 2, md: 3 }} gap="4" mb="5">
         <StatTile label="Confirmados" value={board?.confirmed ?? convoy._count?.participants ?? 0} tone="brand" />
@@ -165,7 +174,7 @@ export function ConvoyDetailPage() {
                   <Avatar name={p.member.fullName} photoUrl={p.member.photoUrl} size={28} />
                   <div>
                     <p className={css({ fontSize: '14px', fontWeight: '600' })}>{p.member.fullName}</p>
-                    {canManage && p.member.phone && (
+                    {isManager && p.member.phone && (
                       <Flex align="center" gap="1" className={css({ color: 'text.muted', fontSize: '12px' })}>
                         <Phone size={11} /> {p.member.phone}
                       </Flex>

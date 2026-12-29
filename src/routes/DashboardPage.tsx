@@ -15,6 +15,7 @@ import { useCurrentPermissions, useCurrentClub } from '../features/clubs/hooks';
 import { useCurrentUser } from '../features/auth/hooks';
 import { PERMISSIONS } from '../lib/permissions';
 import { formatCentsToBRL, formatDateTime, greeting } from '../lib/format';
+import { useAllowsModule } from '../features/plan/hooks';
 import { NovidadesBlock } from '../features/novidades/NovidadesBlock';
 
 export function DashboardPage() {
@@ -24,7 +25,8 @@ export function DashboardPage() {
   const { has } = useCurrentPermissions();
   const { data: activeMembers } = useMembers({ status: 'ACTIVE', pageSize: 1 });
   const { data: stages } = useMembershipStages();
-  const canSeeFinance = has(PERMISSIONS.FINANCE_READ, PERMISSIONS.FINANCE_MANAGE);
+  const financeUnlocked = useAllowsModule('finance');
+  const canSeeFinance = financeUnlocked && has(PERMISSIONS.FINANCE_READ, PERMISSIONS.FINANCE_MANAGE);
   const { data: financeSummary } = useFinanceSummary({ enabled: canSeeFinance });
   const { data: meetings } = useMeetings();
   const { data: events } = useEvents(true);

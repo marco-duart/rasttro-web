@@ -5,6 +5,9 @@ import { Logo } from '../design-system/Logo';
 import { NAV_GROUPS } from './nav';
 import { useAuthStore } from '../stores/auth.store';
 import { useCurrentPermissions } from '../features/clubs/hooks';
+import { useClubPlan } from '../features/plan/hooks';
+import { ExclusiveBadge } from '../design-system/ExclusiveBadge';
+import { allowsModule, type ExclusiveModule } from '../lib/plan';
 
 const MENU_PATHS = NAV_GROUPS.flatMap((group) => group.items.map((item) => item.to));
 
@@ -37,6 +40,8 @@ const activeLinkClass = css({
 
 export function Sidebar() {
   const { has, isLoading } = useCurrentPermissions();
+  const plan = useClubPlan();
+  const isLocked = (module?: ExclusiveModule) => module !== undefined && !allowsModule(plan, module);
   const isSuperAdmin = useAuthStore((state) => state.user?.isSuperAdmin);
 
   return (
@@ -66,9 +71,10 @@ export function Sidebar() {
           return (
             <div key={idx}>
               {group.label && (
-                <p className={css({ textStyle: 'caption', color: 'text.muted', px: '3', mb: '1.5', textTransform: 'uppercase', letterSpacing: '0.06em' })}>
-                  {group.label}
-                </p>
+                <div className={css({ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: '3', mb: '1.5' })}>
+                  <p className={css({ textStyle: 'caption', color: 'text.muted', textTransform: 'uppercase', letterSpacing: '0.06em' })}>{group.label}</p>
+                  {isLocked(group.module) && <ExclusiveBadge />}
+                </div>
               )}
               <div className={css({ display: 'flex', flexDirection: 'column', gap: '0.5' })}>
                 {items.map((item) => (
@@ -79,7 +85,8 @@ export function Sidebar() {
                     className={({ isActive }) => cx(linkClass, isActive && activeLinkClass)}
                   >
                     <item.icon size={18} strokeWidth={2} />
-                    {item.label}
+                    <span className={css({ flex: 1 })}>{item.label}</span>
+                    {isLocked(item.module) && <ExclusiveBadge />}
                   </NavLink>
                 ))}
               </div>

@@ -18,6 +18,13 @@ export function apiErrorStatus(error: unknown): number | undefined {
   return typeof status === 'number' ? status : undefined;
 }
 
+const PLAN_CODES = ['PLAN_LIMIT', 'ORG_SUSPENDED'];
+
+/** O plano ou a situação da empresa barrou a ação: a tela sempre precisa dizer. */
+export function isPlanError(error: unknown): boolean {
+  return PLAN_CODES.includes(apiErrorCode(error) ?? '');
+}
+
 /** Textos fixos para os erros de conta e de login (a mensagem do servidor é técnica demais para esses casos). */
 const CODE_MESSAGES: Record<string, string> = {
   UNAUTHENTICATED: 'Sua sessão acabou. Entre de novo para continuar.',

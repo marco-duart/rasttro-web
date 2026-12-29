@@ -19,6 +19,8 @@ import { useCurrentPermissions } from '../../features/clubs/hooks';
 import { PERMISSIONS } from '../../lib/permissions';
 import { formatCentsToBRL, formatDate } from '../../lib/format';
 import type { TransactionType } from '../../api/types';
+import { ExclusiveNotice } from '../../features/plan/ExclusiveNotice';
+import { useAllowsModule } from '../../features/plan/hooks';
 
 interface FormValues {
   type: TransactionType;
@@ -30,7 +32,8 @@ interface FormValues {
 
 export function TransactionsPage() {
   const { has } = useCurrentPermissions();
-  const canManage = has(PERMISSIONS.FINANCE_MANAGE);
+  const unlocked = useAllowsModule('finance');
+  const canManage = has(PERMISSIONS.FINANCE_MANAGE) && unlocked;
   const [page, setPage] = useState(1);
   const [type, setType] = useState<TransactionType | ''>('');
   const { data, isLoading } = useTransactions({ page, pageSize: 20, type: type || undefined });
@@ -53,6 +56,7 @@ export function TransactionsPage() {
           )
         }
       />
+      <ExclusiveNotice module="finance" />
 
       <Flex gap="3" mb="4">
         <Select value={type} onChange={(e) => { setType(e.target.value as TransactionType | ''); setPage(1); }} className={css({ maxW: '200px' })}>

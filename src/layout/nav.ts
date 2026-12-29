@@ -23,6 +23,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { PERMISSIONS } from '../lib/permissions';
+import type { ExclusiveModule } from '../lib/plan';
 
 export interface NavItem {
   label: string;
@@ -30,10 +31,13 @@ export interface NavItem {
   icon: LucideIcon;
   permission?: string[];
   superAdminOnly?: boolean;
+  /** Módulo que só os Suportes liberam: sem ele, o item ganha o selo "Exclusivo". */
+  module?: ExclusiveModule;
 }
 
 export interface NavGroup {
   label: string | null;
+  module?: ExclusiveModule;
   items: NavItem[];
 }
 
@@ -53,7 +57,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'Prospects', to: '/prospects', icon: UserPlus, permission: [PERMISSIONS.PROSPECTS_READ] },
       { label: 'Cargos e permissões', to: '/cargos', icon: Shield, permission: [PERMISSIONS.ROLES_MANAGE] },
       { label: 'Títulos', to: '/titulos', icon: Award, permission: [PERMISSIONS.TITLES_MANAGE] },
-      { label: 'Regionais', to: '/regionais', icon: MapPinned, permission: [PERMISSIONS.CHAPTERS_MANAGE] },
+      { label: 'Regionais', to: '/regionais', icon: MapPinned, permission: [PERMISSIONS.CHAPTERS_MANAGE], module: 'chapters' },
     ],
   },
   {
@@ -62,11 +66,12 @@ export const NAV_GROUPS: NavGroup[] = [
       { label: 'Agenda', to: '/agenda', icon: CalendarDays },
       { label: 'Reuniões', to: '/reunioes', icon: Gavel, permission: [PERMISSIONS.MEETINGS_READ] },
       { label: 'Eventos', to: '/eventos', icon: PartyPopper, permission: [PERMISSIONS.EVENTS_READ] },
-      { label: 'Comboios', to: '/comboios', icon: Bike, permission: [PERMISSIONS.CONVOYS_READ] },
+      { label: 'Comboios', to: '/comboios', icon: Bike, permission: [PERMISSIONS.CONVOYS_READ], module: 'convoys' },
     ],
   },
   {
     label: 'Financeiro',
+    module: 'finance',
     items: [
       { label: 'Visão geral', to: '/financeiro', icon: Wallet, permission: [PERMISSIONS.FINANCE_READ, PERMISSIONS.FINANCE_MANAGE] },
       { label: 'Mensalidades', to: '/financeiro/mensalidades', icon: Receipt, permission: [PERMISSIONS.FINANCE_READ, PERMISSIONS.FINANCE_MANAGE] },
