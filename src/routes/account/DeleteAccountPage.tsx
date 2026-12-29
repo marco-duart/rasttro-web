@@ -20,9 +20,9 @@ export function DeleteAccountPage() {
 
       <LegalSection title="O que fica com o motoclube">
         <p className={legalText}>
-          A ficha de membro, as presenças, as mensalidades, os lançamentos de caixa e as atas são registros do clube e
-          continuam com ele, sem ligação com o seu login. Para corrigir ou apagar algo da ficha, fale com a diretoria.
-          Mais detalhes na{' '}
+          As presenças, as mensalidades, os lançamentos de caixa e as atas são registros do clube e continuam com ele. Sua
+          ficha é desligada e vira "Integrante excluído", sem nome, foto nem contatos. O que alguém escreveu sobre você no
+          texto de uma ata ou de um aviso não muda: para isso, fale com a diretoria. Mais detalhes na{' '}
           <Link className={legalLink} to="/privacidade">
             Política de Privacidade
           </Link>

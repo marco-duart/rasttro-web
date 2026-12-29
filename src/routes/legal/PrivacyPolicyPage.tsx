@@ -138,8 +138,8 @@ export function PrivacyPolicyPage() {
               a página de exclusão de conta
             </Link>
             . Se não conseguir entrar, peça pelo e-mail <ContactEmail />, a partir do endereço cadastrado; respondemos em até
-            15 dias. Apagamos a conta e os dados de acesso; os registros que o clube precisa manter por obrigação legal são
-            anonimizados. O e-mail e a senha só são apagados se você não os usar em outro aplicativo da M.A. Axis.
+            15 dias. Apagamos a conta, os dados de acesso, as motos e os contatos; a ficha no clube é desligada e
+            anonimizada, e presenças, mensalidades e lançamentos do caixa continuam sem o seu nome. O e-mail e a senha só são apagados se você não os usar em outro aplicativo da M.A. Axis.
           </li>
         </ul>
       </LegalSection>
