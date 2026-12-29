@@ -12,7 +12,6 @@ import { buildOrganizationChoice, NEW_ORGANIZATION, type OrganizationForm } from
 import { useLinkOrganization } from '../../features/clubs/hooks';
 import { OrganizationFields } from '../../features/clubs/OrganizationFields';
 import { useMembers } from '../../features/members/hooks';
-import { env } from '../../config/env';
 import { apiErrorMessage } from '../../lib/errors';
 import { exclusiveItems, memberUsage, planLabel, supportUrl } from '../../lib/plan';
 import type { Club } from '../../api/types';
@@ -83,8 +82,8 @@ export function PlanCard({ club }: { club: Club }) {
           <a href={supportUrl(club.name, plan.paid)} target="_blank" rel="noopener noreferrer" className={linkStyle}>
             {plan.paid ? 'Pedir ajuda ao suporte' : 'Conhecer o Suporte Axis'}
           </a>
-          {plan.organizationId && (
-            <a href={user?.portalUrl ?? env.VITE_MAAXIS_PORTAL_URL} target="_blank" rel="noopener noreferrer" className={linkStyle}>
+          {plan.organizationId && user?.hasCompany && (
+            <a href={user.portalUrl} target="_blank" rel="noopener noreferrer" className={linkStyle}>
               Ver na Conta Maaxis
             </a>
           )}

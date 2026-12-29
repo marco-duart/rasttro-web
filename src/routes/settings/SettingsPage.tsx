@@ -282,7 +282,7 @@ export function SettingsPage() {
     <div>
       <PageHeader title="Configurações do clube" description="Plano, identidade visual e estágios de progressão dos membros." />
       <Flex direction="column" gap="5">
-        <PlanCard club={club} />
+        {has(PERMISSIONS.SETTINGS_MANAGE) && <PlanCard club={club} />}
         <ClubBrandingForm club={club} />
         <ClubImagesCard club={club} />
         {has(PERMISSIONS.FINANCE_MANAGE) && <PaymentSettingsCard club={club} />}
