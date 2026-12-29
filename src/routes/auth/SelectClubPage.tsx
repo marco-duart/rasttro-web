@@ -33,7 +33,7 @@ export function SelectClubPage() {
         <EmptyState
           icon={<Building2 size={32} />}
           title="Nenhum clube encontrado"
-          description="Peça um convite à diretoria do seu clube ou crie o seu motoclube agora, com 60 dias grátis."
+          description="Peça um convite à diretoria do seu clube ou crie o seu motoclube agora. É grátis."
           action={<Button onClick={() => navigate('/criar-clube')}>Criar meu clube</Button>}
         />
       ) : (
@@ -67,8 +67,7 @@ export function SelectClubPage() {
                 </p>
               </div>
               {member.status !== 'ACTIVE' && <Badge tone="danger">Acesso encerrado</Badge>}
-              {member.status === 'ACTIVE' && club.subscription?.status === 'TRIALING' && <Badge tone="brand">Trial</Badge>}
-              {member.status === 'ACTIVE' && club.subscription?.status === 'PAST_DUE' && <Badge tone="danger">Pendente</Badge>}
+              {member.status === 'ACTIVE' && club.subscription.suspended && <Badge tone="danger">Suspenso</Badge>}
               <ChevronRight size={18} color="var(--colors-text-muted)" />
             </button>
           ))}

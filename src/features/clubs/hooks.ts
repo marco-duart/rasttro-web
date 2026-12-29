@@ -103,7 +103,7 @@ export function useRemoveChapter() {
   });
 }
 
-/** Cria o motoclube da pessoa logada (60 dias grátis) e já entra nele. */
+/** Cria o motoclube da pessoa logada e já entra nele. */
 export function useCreateClub() {
   return useMutation({
     mutationFn: clubsApi.create,
@@ -111,6 +111,23 @@ export function useCreateClub() {
       await refreshMe().catch(() => undefined); // a lista de clubes do menu; o clube novo já foi criado
       useClubStore.getState().setCurrentClubId(club.id);
       toast.success(`Clube "${club.name}" criado! Bem-vindo ao Rasttro.`);
+    },
+  });
+}
+
+/** Empresas da Conta Maaxis que a pessoa administra e que ainda não têm clube. */
+export function useOrganizationCandidates() {
+  return useQuery({ queryKey: ['clubs', 'organizations'], queryFn: clubsApi.organizations });
+}
+
+/** Clube antigo, criado antes de o Rasttro fazer parte da Conta Maaxis: ganha a empresa dele. */
+export function useLinkOrganization() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: clubsApi.linkOrganization,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['clubs'] });
+      toast.success('Clube ligado à Conta Maaxis.');
     },
   });
 }

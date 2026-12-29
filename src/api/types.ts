@@ -1,6 +1,5 @@
 export type PermissionScope = 'SELF' | 'CHAPTER' | 'CLUB';
 export type ClubStatus = 'ACTIVE' | 'SUSPENDED' | 'CANCELED';
-export type SubscriptionStatus = 'TRIALING' | 'ACTIVE' | 'PAST_DUE' | 'CANCELED';
 export type MemberStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED' | 'LEFT';
 export type FeeFrequency = 'MONTHLY' | 'YEARLY' | 'ONE_TIME';
 export type ChargeStatus = 'PENDING' | 'PAID' | 'OVERDUE' | 'WAIVED' | 'CANCELLED';
@@ -33,28 +32,28 @@ export interface Paginated<T> {
   meta: PaginationMeta;
 }
 
-export interface Plan {
-  id: string;
-  key: string;
-  name: string;
-  description: string | null;
-  moduleKeys: string[];
-  memberLimit: number | null;
-  priceCents: number;
-  isDefault: boolean;
+/** Plano do clube: vem da empresa dele na Conta Maaxis. */
+export interface ClubPlan {
+  /** Fim do Suporte vigente; `null` no gratuito e no Suporte sem prazo. */
+  currentPeriodEnd: string | null;
+  /** Empresa do clube; `null` enquanto o clube não estiver ligado à Conta Maaxis. */
+  organizationId: string | null;
+  /** Empresa suspensa pela M.A. Axis: quase toda a API responde `423 ORG_SUSPENDED`. */
+  suspended: boolean;
+  paid: boolean;
+  plan: {
+    key: string;
+    name: string;
+    moduleKeys: string[];
+    /** `null` = sem limite. */
+    memberLimit: number | null;
+  };
 }
 
-export interface Subscription {
+/** Empresa da Conta Maaxis que ainda pode virar um clube. */
+export interface OrganizationCandidate {
   id: string;
-  clubId: string;
-  planId: string;
-  status: SubscriptionStatus;
-  trialEndsAt: string | null;
-  currentPeriodEnd: string | null;
-  activatedAt: string | null;
-  cancelledAt: string | null;
-  notes: string | null;
-  plan: Plan;
+  name: string;
 }
 
 export interface Club {
@@ -83,7 +82,7 @@ export interface Club {
   status: ClubStatus;
   createdAt: string;
   updatedAt: string;
-  subscription: Subscription | null;
+  subscription: ClubPlan;
 }
 
 export interface Chapter {

@@ -1,8 +1,9 @@
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { css } from 'styled-system/css';
 import { AuthLayout } from './AuthLayout';
-import { buildCreateClubBody } from '../../features/clubs/create-club';
+import { buildCreateClubBody, NEW_ORGANIZATION, type CreateClubForm } from '../../features/clubs/create-club';
+import { OrganizationFields } from '../../features/clubs/OrganizationFields';
 import { useCreateClub } from '../../features/clubs/hooks';
 import { useCurrentUser } from '../../features/auth/hooks';
 import { Field } from '../../design-system/Field';
@@ -10,12 +11,7 @@ import { Input } from '../../design-system/Input';
 import { Button } from '../../design-system/Button';
 import { apiErrorMessage } from '../../lib/errors';
 
-interface FormValues {
-  clubName: string;
-  fullName: string;
-}
-
-/** `/criar-clube`: a pessoa já está logada com a conta Maaxis e só informa o nome do clube. */
+/** `/criar-clube`: a pessoa já está logada com a conta Maaxis e só informa o clube e de que empresa ele é. */
 export function CreateClubPage() {
   const navigate = useNavigate();
   const user = useCurrentUser();
@@ -24,13 +20,17 @@ export function CreateClubPage() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors },
-  } = useForm<FormValues>({ defaultValues: { clubName: '', fullName: accountName } });
+  } = useForm<CreateClubForm>({
+    defaultValues: { clubName: '', fullName: accountName, orgId: NEW_ORGANIZATION, whatsapp: user?.phone ?? '' },
+  });
+  const orgId = useWatch({ control, name: 'orgId' });
 
   return (
     <AuthLayout
       title="Criar meu clube"
-      subtitle="60 dias grátis para organizar tudo: membros, financeiro, reuniões, eventos e comboios."
+      subtitle="É grátis e sem prazo: membros, reuniões, eventos, comunicados e carteirinha digital."
     >
       <form
         onSubmit={handleSubmit((values) =>
@@ -58,13 +58,14 @@ export function CreateClubPage() {
             {...register('fullName', { validate: (v) => v.trim().length >= 2 || 'Informe o seu nome.' })}
           />
         </Field>
+        <OrganizationFields register={register} errors={errors} orgId={orgId} />
         {create.isError && (
           <p role="alert" className={css({ textStyle: 'bodySm', color: 'danger' })}>
             {apiErrorMessage(create.error, 'Não foi possível criar o clube. Tente de novo.')}
           </p>
         )}
         <Button type="submit" fullWidth loading={create.isPending}>
-          Criar clube e começar os 60 dias grátis
+          Criar clube grátis
         </Button>
         <Button type="button" variant="ghost" fullWidth onClick={() => navigate('/selecionar-clube')}>
           Voltar

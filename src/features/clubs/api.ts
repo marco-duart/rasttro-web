@@ -1,9 +1,12 @@
 import { http } from '../../api/http';
-import type { Chapter, Club, ClubJoinResult, PixKeyType } from '../../api/types';
-import type { CreateClubBody } from './create-club';
+import type { Chapter, Club, ClubJoinResult, ClubPlan, OrganizationCandidate, PixKeyType } from '../../api/types';
+import type { CreateClubBody, OrganizationChoice } from './create-club';
 
 export const clubsApi = {
   create: (input: CreateClubBody) => http.post<ClubJoinResult>('/clubs', input).then((r) => r.data),
+  organizations: () => http.get<OrganizationCandidate[]>('/clubs/organizations').then((r) => r.data),
+  linkOrganization: (input: OrganizationChoice) =>
+    http.post<ClubPlan>('/clubs/current/organization', input).then((r) => r.data),
   current: () => http.get<Club>('/clubs/current').then((r) => r.data),
   currentPermissions: () => http.get<{ permissions: string[] }>('/clubs/current/permissions').then((r) => r.data),
   update: (input: Partial<Pick<Club, 'name' | 'legalName' | 'description' | 'primaryColor' | 'secondaryColor' | 'email' | 'phone'>>) =>
