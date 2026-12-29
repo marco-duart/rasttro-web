@@ -461,7 +461,7 @@ export interface MembershipCard {
 
 export type PlatformRole = 'NONE' | 'MAAXIS_SUPPORT' | 'MAAXIS_ADMIN';
 
-/** Resposta de `GET /auth/me`: a conta Maaxis de quem está logado + os clubes em que é membro. */
+/** Resposta de `GET /auth/me`: a conta de quem está logado + os clubes em que é membro. */
 export interface AuthUser {
   id: string;
   name: string;
@@ -472,8 +472,10 @@ export interface AuthUser {
   isSuperAdmin: boolean;
   lastLoginAt: string | null;
   createdAt: string;
-  /** Endereço do portal "Minha conta Maaxis" (perfil, senha e foto). */
+  /** Endereço do portal onde fica "Minha conta" (nome, e-mail, senha e aparelhos). */
   portalUrl: string;
+  /** Tem vínculo com alguma empresa: só então aparece o atalho para o portal. */
+  hasCompany: boolean;
   clubs: MyClub[];
 }
 

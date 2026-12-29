@@ -81,6 +81,9 @@ export function SelectClubPage() {
       <Button variant="ghost" fullWidth onClick={logout} className={css({ mt: '3' })}>
         Sair
       </Button>
+      <Button variant="ghost" fullWidth onClick={() => navigate('/excluir-conta')}>
+        Excluir minha conta do Rasttro
+      </Button>
     </AuthLayout>
   );
 }

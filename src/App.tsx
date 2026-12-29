@@ -15,6 +15,7 @@ import { InvitesPage } from './routes/invites/InvitesPage';
 import { AcceptInvitePage } from './routes/auth/AcceptInvitePage';
 import { PrivacyPolicyPage } from './routes/legal/PrivacyPolicyPage';
 import { ChildSafetyPage } from './routes/legal/ChildSafetyPage';
+import { DeleteAccountPage } from './routes/account/DeleteAccountPage';
 import { RequireAuth } from './routes/RequireAuth';
 import { RequireClub } from './routes/RequireClub';
 import { AppShell } from './layout/AppShell';
@@ -62,6 +63,7 @@ function App() {
         <Route path="/convite/:code" element={<AcceptInvitePage />} />
         <Route path="/privacidade" element={<PrivacyPolicyPage />} />
         <Route path="/seguranca-infantil" element={<ChildSafetyPage />} />
+        <Route path="/excluir-conta" element={<DeleteAccountPage />} />
 
         <Route element={<RequireAuth />}>
           <Route path="/selecionar-clube" element={<SelectClubPage />} />

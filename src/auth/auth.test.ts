@@ -40,6 +40,7 @@ const user = (overrides: Partial<AuthUser> = {}): AuthUser => ({
   lastLoginAt: null,
   createdAt: '2026-01-01T00:00:00.000Z',
   portalUrl: 'http://portal.test',
+  hasCompany: false,
   clubs: [],
   ...overrides,
 });

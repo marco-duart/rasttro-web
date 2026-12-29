@@ -1,15 +1,29 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
-import { css } from 'styled-system/css';
+import { css, cx } from 'styled-system/css';
 import { Flex } from 'styled-system/jsx';
-import { ChevronDown, ExternalLink, LogOut, Monitor, Moon, Sun, User as UserIcon, Building2, Plus } from 'lucide-react';
+import { ChevronDown, ExternalLink, LogOut, Monitor, Moon, Sun, Trash2, User as UserIcon, Building2, Plus } from 'lucide-react';
 import { useCurrentClub } from '../features/clubs/hooks';
 import { useMyClubs, useLogout, useCurrentUser } from '../features/auth/hooks';
 import { useClubStore } from '../stores/club.store';
 import { env } from '../config/env';
+import { accountPageUrl } from '../auth/portal';
 import { useThemeStore } from '../stores/theme.store';
 import { Avatar } from '../design-system/Avatar';
 import { Badge } from '../design-system/Badge';
+
+const userMenuItem = css({
+  display: 'flex',
+  alignItems: 'center',
+  gap: '2',
+  width: '100%',
+  px: '3',
+  py: '2',
+  fontSize: '14px',
+  textAlign: 'left',
+  cursor: 'pointer',
+  _hover: { bg: 'surface' },
+});
 
 function useClickOutside(onOutside: () => void) {
   const ref = useRef<HTMLDivElement>(null);
@@ -36,6 +50,19 @@ export function Topbar() {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const clubMenuRef = useClickOutside(() => setClubMenuOpen(false));
   const userMenuRef = useClickOutside(() => setUserMenuOpen(false));
+  const portalUrl = user?.portalUrl ?? env.VITE_MAAXIS_PORTAL_URL;
+  const externalMenuLink = (href: string, label: string) => (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => setUserMenuOpen(false)}
+      className={userMenuItem}
+    >
+      <ExternalLink size={16} />
+      {label}
+    </a>
+  );
 
   return (
     <Flex
@@ -175,43 +202,19 @@ export function Topbar() {
                 {user?.name ?? user?.email}
               </div>
               <div className={css({ borderTop: '1px solid', borderColor: 'border', my: '1' })} />
-              <a
-                href={user?.portalUrl ?? env.VITE_MAAXIS_PORTAL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => setUserMenuOpen(false)}
-                className={css({
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '2',
-                  width: '100%',
-                  px: '3',
-                  py: '2',
-                  fontSize: '14px',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  _hover: { bg: 'surface' },
-                })}
-              >
-                <ExternalLink size={16} />
-                Minha conta Maaxis
-              </a>
+              {externalMenuLink(accountPageUrl(portalUrl, env.VITE_MAAXIS_CLIENT_ID), 'Minha conta')}
+              {user?.hasCompany && externalMenuLink(portalUrl, 'Conta Maaxis da empresa')}
               <button
-                onClick={logout}
-                className={css({
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '2',
-                  width: '100%',
-                  px: '3',
-                  py: '2',
-                  fontSize: '14px',
-                  color: 'danger',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  _hover: { bg: 'surface' },
-                })}
+                onClick={() => {
+                  setUserMenuOpen(false);
+                  navigate('/excluir-conta');
+                }}
+                className={userMenuItem}
               >
+                <Trash2 size={16} />
+                Excluir minha conta do Rasttro
+              </button>
+              <button onClick={logout} className={cx(userMenuItem, css({ color: 'danger' }))}>
                 <LogOut size={16} />
                 Sair
               </button>

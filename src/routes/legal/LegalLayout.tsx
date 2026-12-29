@@ -48,6 +48,7 @@ export function LegalLayout({ title, updatedAt, children }: LegalLayoutProps) {
         <p className={css({ textStyle: 'caption', color: 'text.muted', textAlign: 'center', mt: '5', display: 'flex', gap: '4', justifyContent: 'center' })}>
           <Link to="/privacidade" className={css({ _hover: { color: 'brand' } })}>Política de Privacidade</Link>
           <Link to="/seguranca-infantil" className={css({ _hover: { color: 'brand' } })}>Segurança infantil</Link>
+          <Link to="/excluir-conta" className={css({ _hover: { color: 'brand' } })}>Excluir conta</Link>
         </p>
       </div>
     </div>
