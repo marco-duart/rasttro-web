@@ -67,7 +67,7 @@ src/
   api/            client HTTP + tipos de resposta (hand-written) + generated/ (Kubb)
   design-system/  primitivos de UI (Button, Card, Dialog, Field, ...)
   features/       api + hooks de dados por domínio (members, finance, roles, ...)
-  layout/         casca do app (sidebar, topbar, navegação, banner de assinatura)
+  layout/         casca do app (sidebar, topbar, navegação, tela de empresa suspensa)
   routes/         páginas, organizadas por área
   stores/         zustand (auth, clube atual, tema, toasts)
   lib/            permissões (espelho do server), formatação, constantes
@@ -84,6 +84,8 @@ src/
   `isSuperAdmin`, `portalUrl` e os clubes em que é integrante). O cliente
   HTTP manda `Authorization: Bearer` e, num `401`, renova uma vez e repete;
   `ACCOUNT_DISABLED` e `MAAXIS_UNAVAILABLE` têm telas próprias.
+- O plano do clube vem da empresa dele na Conta Maaxis (`club.subscription`): gratuito, sem prazo, ou Suporte Axis.
+  `src/lib/plan.ts` diz o que está liberado; menu, telas e avisos mostram o selo "Exclusivo" no que o gratuito não tem.
 - Quem ainda não tem clube cria o seu em `/criar-clube` (`POST /clubs`) ou
   aceita um convite em `/convite/:code` (entra pelo Maaxis e aceita na volta).
 - Todo request autenticado que depende de um clube envia o header
