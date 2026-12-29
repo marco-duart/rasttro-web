@@ -11,7 +11,7 @@ import { Input } from '../../design-system/Input';
 import { Button } from '../../design-system/Button';
 import { apiErrorMessage } from '../../lib/errors';
 
-/** `/criar-clube`: a pessoa já está logada com a conta Maaxis e só informa o clube e de que empresa ele é. */
+/** `/criar-clube`: a pessoa já está logada e só informa o clube e de que empresa ele é. */
 export function CreateClubPage() {
   const navigate = useNavigate();
   const user = useCurrentUser();
@@ -49,7 +49,7 @@ export function CreateClubPage() {
           label="Seu nome no clube"
           htmlFor="fullName"
           error={errors.fullName?.message}
-          hint="Como você vai aparecer na lista de integrantes. Já preenchemos com o nome da sua conta Maaxis."
+          hint="Como você vai aparecer na lista de integrantes. Já preenchemos com o nome da sua conta."
           required
         >
           <Input

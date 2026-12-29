@@ -28,8 +28,8 @@ export function isPlanError(error: unknown): boolean {
 /** Textos fixos para os erros de conta e de login (a mensagem do servidor é técnica demais para esses casos). */
 const CODE_MESSAGES: Record<string, string> = {
   UNAUTHENTICATED: 'Sua sessão acabou. Entre de novo para continuar.',
-  ACCOUNT_DISABLED: 'Esta conta está desativada. Fale com o suporte da Maaxis se achar que é um engano.',
-  MAAXIS_UNAVAILABLE: 'A entrada com a conta Maaxis está fora do ar neste momento. Tente de novo em instantes.',
+  ACCOUNT_DISABLED: 'Esta conta está desativada. Fale com o suporte do Rasttro se achar que é um engano.',
+  MAAXIS_UNAVAILABLE: 'A entrada está fora do ar neste momento. Tente de novo em instantes.',
   CLUB_LIMIT_REACHED: 'Você já criou o número máximo de motoclubes permitido por conta.',
 };
 

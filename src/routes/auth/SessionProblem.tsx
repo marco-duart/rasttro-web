@@ -8,11 +8,12 @@ import { maaxisAuth } from '../../auth/maaxis';
 import { markSignedOut } from '../../auth/signed-out-flag';
 import { sessionStore } from '../../auth/storage';
 import { retrySession } from '../../features/auth/session';
+import { CONTACT_EMAIL } from '../legal/legalStyles';
 import { useAuthStore } from '../../stores/auth.store';
 import { useClubStore } from '../../stores/club.store';
 
 /**
- * Telas de "não deu para continuar" da sessão: conta desativada (suspensa ou excluída) e Maaxis fora do ar.
+ * Telas de "não deu para continuar" da sessão: conta desativada (suspensa ou excluída) e login fora do ar.
  */
 export function SessionProblem({ kind }: { kind: 'disabled' | 'unavailable' }) {
   const navigate = useNavigate();
@@ -35,7 +36,7 @@ export function SessionProblem({ kind }: { kind: 'disabled' | 'unavailable' }) {
         <EmptyState
           icon={<Ban size={32} />}
           title="Esta conta não pode entrar"
-          description="A conta Maaxis foi suspensa ou excluída. Se você acha que é um engano, fale com o suporte da Maaxis."
+          description={`A conta foi suspensa ou excluída. Se você acha que é um engano, escreva para ${CONTACT_EMAIL}.`}
           action={
             <Button variant="secondary" onClick={leave} className={css({ mt: '2' })}>
               Sair
@@ -51,7 +52,7 @@ export function SessionProblem({ kind }: { kind: 'disabled' | 'unavailable' }) {
       <EmptyState
         icon={<WifiOff size={32} />}
         title="A entrada está indisponível"
-        description="Não conseguimos falar com o login da Maaxis agora. Verifique a sua internet e tente de novo em instantes."
+        description="Não conseguimos confirmar o seu login agora. Verifique a sua internet e tente de novo em instantes."
         action={
           <Button onClick={() => void retrySession()} className={css({ mt: '2' })}>
             Tentar de novo

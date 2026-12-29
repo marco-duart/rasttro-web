@@ -87,6 +87,7 @@ export function AcceptInvitePage() {
 
   if (step === 'session-problem') return <SessionProblem kind={status === 'disabled' ? 'disabled' : 'unavailable'} />;
 
+  const account = user?.email ?? user?.name;
   const { club, chapter, roleOnAccept } = preview.data;
   const details = [chapter?.name, roleOnAccept ? `cargo: ${roleOnAccept}` : null].filter(Boolean).join(' · ');
 
@@ -108,7 +109,7 @@ export function AcceptInvitePage() {
       {step === 'offer-login' && (
         <Stack gap="3">
           <p className={css({ textStyle: 'bodySm', color: 'text.muted' })}>
-            Para aceitar, entre com a sua conta Maaxis. Se ainda não tem, crie na próxima tela: é grátis e leva um minuto.
+            Para aceitar, entre com o seu e-mail e senha. Se ainda não tem conta, crie na próxima tela: é grátis e leva um minuto.
           </p>
           <Button fullWidth onClick={() => goToLogin('login')}>
             Entrar para aceitar
@@ -127,7 +128,7 @@ export function AcceptInvitePage() {
           <Field
             label="Seu nome no clube"
             htmlFor="fullName"
-            hint={`Você está entrando com a conta ${user?.email ?? user?.name ?? 'Maaxis'}.`}
+            hint={account ? `Você está entrando com a conta ${account}.` : undefined}
           >
             <Input id="fullName" autoComplete="name" {...register('fullName')} />
           </Field>
