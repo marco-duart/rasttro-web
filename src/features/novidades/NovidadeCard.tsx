@@ -2,6 +2,7 @@ import { useEffect, useEffectEvent, useRef } from 'react';
 import { css, cx } from 'styled-system/css';
 import { card } from 'styled-system/recipes';
 import { Badge } from '../../design-system/Badge';
+import { ExclusiveBadge } from '../../design-system/ExclusiveBadge';
 import { novidadeBadge, novidadeCta, novidadeImage, novidadePrice, type Novidade } from './novidades';
 import { RestrictedMarkdown } from './RestrictedMarkdown';
 
@@ -48,9 +49,10 @@ export function NovidadeCard({ novidade, onImpression, onClick }: NovidadeCardPr
         />
       )}
       <div className={css({ display: 'flex', flexDirection: 'column', gap: '2', p: '5', flex: '1' })}>
-        {badge && (
-          <span>
-            <Badge tone="brand">{badge}</Badge>
+        {(badge || novidade.exclusive) && (
+          <span className={css({ display: 'flex', gap: '2', flexWrap: 'wrap' })}>
+            {badge && <Badge tone="brand">{badge}</Badge>}
+            {novidade.exclusive && <ExclusiveBadge />}
           </span>
         )}
         <h3 className={css({ textStyle: 'h3' })}>{novidade.title}</h3>
