@@ -1,6 +1,7 @@
+import { Link } from 'react-router';
 import { css, cx } from 'styled-system/css';
 import { ContactEmail, LegalLayout, LegalSection } from './LegalLayout';
-import { legalList, legalText } from './legalStyles';
+import { legalLink, legalList, legalText } from './legalStyles';
 
 const cell = css({ textAlign: 'left', verticalAlign: 'top', p: '3', borderBottom: '1px solid', borderColor: 'border' });
 
@@ -31,7 +32,7 @@ function Table({ head, rows }: { head: string[]; rows: string[][] }) {
 
 export function PrivacyPolicyPage() {
   return (
-    <LegalLayout title="Política de Privacidade" updatedAt="29 de outubro de 2026">
+    <LegalLayout title="Política de Privacidade" updatedAt="29 de dezembro de 2026">
       <LegalSection title="1. Quem somos">
         <p className={legalText}>
           O Rasttro é um sistema de gestão para motoclubes, com o aplicativo para os integrantes e o painel web para a
@@ -132,9 +133,13 @@ export function PrivacyPolicyPage() {
             lançamentos do caixa ficam guardados pelo tempo exigido em lei.
           </li>
           <li>
-            Para excluir sua conta, peça pelo e-mail <ContactEmail />, a partir do endereço cadastrado. Respondemos em até 15
-            dias. Apagamos a conta e os dados de acesso; os registros que o clube precisa manter por obrigação legal são
-            anonimizados.
+            Para excluir sua conta do Rasttro, use "Excluir minha conta do Rasttro" no app ou em{' '}
+            <Link className={legalLink} to="/excluir-conta">
+              a página de exclusão de conta
+            </Link>
+            . Se não conseguir entrar, peça pelo e-mail <ContactEmail />, a partir do endereço cadastrado; respondemos em até
+            15 dias. Apagamos a conta e os dados de acesso; os registros que o clube precisa manter por obrigação legal são
+            anonimizados. O e-mail e a senha só são apagados se você não os usar em outro aplicativo da M.A. Axis.
           </li>
         </ul>
       </LegalSection>
